@@ -34,8 +34,7 @@ class DiceCELoss(nn.Module):
   def forward(self, logits, gt):
     ce_loss = self.criterion1(logits, gt)
     dice_loss = self.criterion2(logits, gt)
-    loss = ce_loss + dice_loss
-    return loss
+    return ce_loss , dice_loss
     
 
 
