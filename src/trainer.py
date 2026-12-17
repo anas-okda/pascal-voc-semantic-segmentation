@@ -35,7 +35,7 @@ class Trainer:
     return sum_CrossEntropy_loss / number_of_batches, sum_Dice_loss / number_of_batches 
 
   @torch.no_grad()
-  def evaluate(self, loader):
+  def validate(self, loader):
     self.model.eval()
     sum_CrossEntropy_loss, sum_Dice_loss = 0.0, 0.0
     number_of_batches = len(train_loader)
@@ -69,7 +69,7 @@ class Trainer:
   def fit(self, train_loader, val_loader, epochs):
     for epoch in range(1, epochs + 1):
       train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
-      val = self.evaluate(val_loader)
+      val = self.validate(val_loader)
       self.scheduler.step(val["total"])
             
       learning_rates = [group["lr"] for group in self.optimizer.param_groups]
