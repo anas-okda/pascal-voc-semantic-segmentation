@@ -1,6 +1,6 @@
 optimizer:
   decoder_LR : 1e-4
-  backbone_LR : 1e-5
+  encoder_LR : 1e-5
 
 scheduler:
   mode: min
