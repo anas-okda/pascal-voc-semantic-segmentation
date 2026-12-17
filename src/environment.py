@@ -1,7 +1,7 @@
 import os
 import torch
 
-def get_env_paths(platform: str = PLATFORM) -> dict:
+def get_env_paths(platform: str) -> dict:
     if platform == "colab":
         import kagglehub
         voc_path = kagglehub.dataset_download("gopalbhattrai/pascal-voc-2012-dataset")
@@ -40,7 +40,7 @@ def get_env_paths(platform: str = PLATFORM) -> dict:
     }
 
 
-def get_device_config(gpu_mode: str = GPU_MODE, gpu_index: int = GPU_INDEX) -> dict:
+def get_device_config(gpu_mode: str, gpu_index: int) -> dict:
     if not torch.cuda.is_available():
         return {
             "device": torch.device("cpu"),
