@@ -110,8 +110,8 @@ def main():
     ]
 
     optimizer = torch.optim.Adam([
-      {"params": backbone_unfrozen_params, "lr": configs['optimizer']['encoder']},
-      {"params": decoder_params, "lr": configs['optimizer']['decoder']},
+      {"params": backbone_unfrozen_params, "lr": configs['optimizer']['encoder_LR']},
+      {"params": decoder_params, "lr": configs['optimizer']['decoder_LR']},
     ])
     
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
