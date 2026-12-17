@@ -7,7 +7,7 @@ from PIL import Image
 class CombinedSegDataset(Dataset):
 
   def __init__(
-      self, voc_ids_path, sbd_ids_path, transform=None
+      self, voc_ids_path: str, sbd_ids_path: str, transform=None
   ):
     self.voc_root_dir = voc_ids_path.split('/ImageSets')[0]
     self.sbd_dataset_dir = sbd_ids_path.split('/sbd_all_not_voc_trainval.txt')[0]
