@@ -7,10 +7,9 @@ from PIL import Image
 class CombinedSegDataset(Dataset):
 
   def __init__(
-      self, voc_ids_path: str, sbd_ids_path: str, transform=None
+      self, voc_ids_path: str, sbd_ids_path: str | None = None, transform=None
   ):
     self.voc_root_dir = voc_ids_path.split('/ImageSets')[0]
-    self.sbd_dataset_dir = sbd_ids_path.split('/sbd_all_not_voc_trainval.txt')[0]
     self.transform = transform
     self.samples = []
 
@@ -20,11 +19,13 @@ class CombinedSegDataset(Dataset):
         if img_id:
           self.samples.append((img_id, "voc"))
 
-    with open(sbd_ids_path, "r") as f:
-      for line in f:
-        img_id = line.strip()
-        if img_id:
-          self.samples.append((img_id, "sbd"))
+    if sbd_ids_path is not None:
+      self.sbd_dataset_dir = sbd_ids_path.split("/sbd_all_not_voc_trainval.txt")[0]
+      with open(sbd_ids_path, "r") as f:
+        for line in f:
+          img_id = line.strip()
+          if img_id:
+            self.samples.append((img_id, "sbd"))
 
   def __len__(self):
     return len(self.samples)
