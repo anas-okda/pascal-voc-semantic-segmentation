@@ -3,6 +3,7 @@ import os
 PLATFORM = "kaggle"
 GPU_MODE = "multi" 
 GPU_INDEX = 0  
+NUM_WORKERS = 2
 
 def get_env_paths(platform: str = PLATFORM) -> dict:
     if platform == "colab":
