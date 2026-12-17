@@ -2,7 +2,7 @@ import albumentations as A
 from albumentations.pytorch import ToTensorV2
 
 
-def get_train_transform():
+def get_train_transforms():
   return A.Compose([
       A.PadIfNeeded(min_height=512, min_width=512, border_mode=0, fill=0, fill_mask=255, position='center'),
       A.RandomScale(scale_limit=(-0.15, 0.25), p=0.4),
