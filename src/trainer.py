@@ -1,5 +1,9 @@
+import os
+import torch
+
+
 class Trainer:
-  def __init__(self, model, criterion, optimizer, scheduler, device):
+  def __init__(self, model, criterion, optimizer, scheduler, device, save_dir):
     self.model = model
     self.criterion = criterion
     self.optimizer = optimizer
@@ -62,5 +66,7 @@ class Trainer:
           f" Train total Loss: {train_total_loss:.4f} | Train CrossEntropy Loss: {train_CE_loss:.4f} | Train Dice Loss: {train_Dice_loss:.4f}\n"
           f" Val total Loss: {val_total_loss:.4f} | Val CrossEntropy Loss: {val_CE_loss:.4f} | Val Dice Loss: {val_Dice_loss:.4f}\n"
       )
+      model = getattr(self.model, "module", self.model)  # بيشيل غلاف DataParallel
+      torch.save(model.state_dict(), os.path.join(self.save_dir, "best.pt"))
       
         
