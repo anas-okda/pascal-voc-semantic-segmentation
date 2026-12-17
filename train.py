@@ -4,7 +4,7 @@ from torch.utils.data import DataLoader
 import yaml
 
 from src.dataset import CombinedSegDataset
-from src.environment import get_env_paths, get_device_config, NUM_WORKERS
+from src.environment import get_env_paths, get_device_config
 from src.losses import DiceCELoss
 from src.models.deeplabv3plus import DeepLabV3Plus 
 from src.trainer import Trainer
@@ -14,10 +14,11 @@ from src.transforms import get_train_transform, get_val_transform
 def main():
     with open("config.yaml", "r", encoding="utf-8") as f:
         configs = yaml.safe_load(f)
-        
-    # 1. الجهاز والمسارات حسب المنصة ("kaggle" أو "colab") في environment.py
-    device_configs = get_device_config()
-    paths = get_env_paths()
+
+    env = configs["environment"]
+    
+    device_configs = get_device_config(env["gpu_mode"], env["gpu_index"])
+    paths = get_env_paths(env["platform"])
     device = device_configs["device"]
     use_data_parallel = device_configs["use_data_parallel"]
 
@@ -41,14 +42,14 @@ def main():
         train_dataset,
         batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=True,
-        num_workers=NUM_WORKERS,
+        num_workers=env["num_workers"],
         pin_memory=True,
     )
     val_loader = DataLoader(
         val_dataset,
         batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=False,
-        num_workers=NUM_WORKERS,
+        num_workers=env["num_workers"],
         pin_memory=True,
     )
 
