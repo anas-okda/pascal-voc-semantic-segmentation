@@ -6,13 +6,13 @@ def get_env_paths(platform: str) -> dict:
         import kagglehub
         voc_path = kagglehub.dataset_download("gopalbhattrai/pascal-voc-2012-dataset")
         sbd_path = kagglehub.dataset_download("anasokda/sbdataset")
-        save_dir = "/content/drive/MyDrive/PascalVocSemanticSegmentation"
+        save_dir = "/content/drive/MyDrive/PascalVocSemanticSegmentation/"
         model_dir = kagglehub.model_download("anasokda/deeplabv3-epoch22/pytorch/default/1", path="deeplabv3+_epoch22Weights.pt")
         best_weights = os.path.join(model_dir, "deeplabv3+_epoch22Weights.pt")
     elif platform == "kaggle":
         voc_path = "/kaggle/input/datasets/gopalbhattrai/pascal-voc-2012-dataset"
         sbd_path = "/kaggle/input/datasets/anasokda/sbdataset"
-        save_dir = "/kaggle/working/output"
+        save_dir = "/kaggle/working/"
         best_weights = "/kaggle/input/models/anasokda/deeplabv3-epoch22/pytorch/default/1/deeplabv3+_epoch22Weights.pt"
     else:
         raise ValueError(f"Unsupported platform: {platform}")
