@@ -73,6 +73,11 @@ def main():
         optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
     )
 
+    checkpoint = torch.load(paths['best_weights'])      
+    base_model.load_state_dict(checkpoint['model_state_dict'])
+    optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+    scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+
     trainer = Trainer(
         model=model,
         criterion=criterion,
