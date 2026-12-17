@@ -135,4 +135,4 @@ class DeepLabV3Plus(nn.Module):
     def forward(self, x):
         aspp_input, low_features = self.encoder(x)
         out = self.decoder(aspp_input, low_features)
-        return outimport torch
+        return out
