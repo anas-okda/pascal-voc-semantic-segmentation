@@ -5,7 +5,7 @@ from torchvision.models import resnet50, ResNet50_Weights
 from torchvision.models._utils import IntermediateLayerGetter
 
 
-class UNET(nn.Module):
+class UNet(nn.Module):
   def __init__(self):
     super().__init__()
     resnet = resnet50(weights=ResNet50_Weights.DEFAULT)
