@@ -12,7 +12,7 @@ from src.transforms import get_train_transform, get_val_transform
 
 
 def main():
-    with open("config.yaml", "r", encoding="utf-8") as f:
+    with open("configs.yaml", "r", encoding="utf-8") as f:
         configs = yaml.safe_load(f)
 
     env = configs["environment"]
@@ -88,7 +88,7 @@ def main():
         train_dataset,
         batch_size=configs['unfrozen_backbone']['batch_size'],
         shuffle=True,
-        num_workers=NUM_WORKERS,
+        num_workers=env["num_workers"],
         pin_memory=True,
     )
     
@@ -96,7 +96,7 @@ def main():
         val_dataset,
         batch_size=configs['unfrozen_backbone']['batch_size'],
         shuffle=False,
-        num_workers=NUM_WORKERS,
+        num_workers=env["num_workers"],
         pin_memory=True,
     )
 
