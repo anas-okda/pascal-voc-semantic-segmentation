@@ -1,6 +1,6 @@
 optimizer:
-  decoder_LR : 1e-4
-  encoder_LR : 1e-5
+  decoder_LR : .0001
+  encoder_LR : .00001
 
 scheduler:
   mode: min
