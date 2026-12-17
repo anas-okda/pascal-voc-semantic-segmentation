@@ -1,6 +1,8 @@
 import os
 
 PLATFORM = "kaggle"
+GPU_MODE = "multi" 
+GPU_INDEX = 0  
 
 def get_env_paths(platform: str = PLATFORM) -> dict:
     if platform == "colab":
@@ -39,4 +41,31 @@ def get_env_paths(platform: str = PLATFORM) -> dict:
             "val.txt",
         ),
     }
-'
+
+
+def get_device_config(gpu_mode: str = GPU_MODE, gpu_index: int = GPU_INDEX) -> dict:
+    if not torch.cuda.is_available():
+        return {
+            "device": torch.device("cpu"),
+            "use_data_parallel": False,
+            "device_count": 0,
+        }
+
+    device_count = torch.cuda.device_count()
+
+    if gpu_mode == "single":
+        safe_index = gpu_index if 0 <= gpu_index < device_count else 0
+        return {
+            "device": torch.device(f"cuda:{safe_index}"),
+            "use_data_parallel": False,
+            "device_count": 1,
+        }
+
+    if gpu_mode == "multi":
+        return {
+            "device": torch.device("cuda:0"),
+            "use_data_parallel": device_count > 1,
+            "device_count": device_count,
+        }
+
+    raise ValueError(f"Unsupported gpu_mode: {gpu_mode}")
