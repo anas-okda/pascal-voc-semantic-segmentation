@@ -1,6 +1,3 @@
-batch_size_before_unfreeze: 32
-batch_size_after_unfreeze: 16
-
 optimizer:
   decoder_LR : 1e-4
   backbone_LR : 1e-5
