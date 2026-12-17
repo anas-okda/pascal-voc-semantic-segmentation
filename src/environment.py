@@ -1,5 +1,5 @@
 import os
-
+import torch
 
 def get_env_paths(platform: str = PLATFORM) -> dict:
     if platform == "colab":
