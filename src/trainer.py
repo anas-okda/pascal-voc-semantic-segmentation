@@ -1,106 +1,66 @@
-if __name__ == '__main__':
+class Trainer:
+  def __init__(self, model, criterion, optimizer, scheduler, device):
+    self.model = model
+    self.criterion = criterion
+    self.optimizer = optimizer
+    self.scheduler = scheduler
+    self.device = device
 
-  train_dataset = CombinedSegDataset(voc_ids_path=train_ids_path, sbd_ids_path=sbd_filtered_ids_path, transform=get_train_transform())
-  trainLoader = DataLoader(train_dataset, batch_size = 32, shuffle = True, num_workers = 2, pin_memory = True, persistent_workers = True)
+  def train_one_epoch(self, train_loader):
+    self.model.train()
+    sum_CrossEntropy_loss = 0.0
+    sum_Dice_loss = 0.0
+    number_of_batches = len(train_loader)
+    
+    for i, (input, ground_truth) in enumerate(train_loader):
+      input, ground_truth = input.to(self.device), ground_truth.to(self.device)
+      self.optimizer.zero_grad()
+      output = self.model(input)
+      CrossEntropy_loss, Dice_loss = self.criterion(output, ground_truth)
+      DiceCE_loss = CrossEntropy_loss + Dice_loss
+      DiceCE_loss.backward()
+      self.optimizer.step()
+      print(f'batch {i} ,total loss = {DiceCE_loss.item()}\n CrossEntropy loss = {CrossEntropy_loss} ,Dice loss = {Dice_loss}\n')
+      sum_CrossEntropy_loss += CrossEntropy_loss.item()
+      sum_Dice_loss += Dice_loss.item()
 
-  device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    average_CrossEntropy_loss = sum_CrossEntropy_loss / number_of_batches
+    average_Dice_loss = sum_Dice_loss / number_of_batches
+    
+    return average_CrossEntropy_loss, average_Dice_loss    
 
-  mymodel = DeepLabV3Plus().to(device)
+  @torch.no_grad()
+  def validate(self, val_loader):
+    self.model.eval()
+    sum_CrossEntropy_loss = 0.0
+    sum_Dice_loss = 0.0
+    number_of_batches = len(val_loader)
 
-  criterion = DiceCELoss()
+    for i, (input, ground_truth) in enumerate(val_loader):
+      input, ground_truth = input.to(self.device), ground_truth.to(self.device)
+      output = self.model(input)
+      CrossEntropy_loss, Dice_loss = self.criterion(output, ground_truth)
+      DiceCE_loss = CrossEntropy_loss + Dice_loss
+      print(f'batch {i} ,total loss = {DiceCE_loss.item()}\n CrossEntropy loss = {CrossEntropy_loss} ,Dice loss = {Dice_loss}\n')
+      sum_CrossEntropy_loss += CrossEntropy_loss.item()
+      sum_Dice_loss += Dice_loss.item()
 
-  for param in mymodel.encoder.parameters():
-      param.requires_grad = False
+    average_CrossEntropy_loss = sum_CrossEntropy_loss / number_of_batches
+    average_Dice_loss = sum_Dice_loss / number_of_batches
+    self.scheduler.step(average_CrossEntropy_loss + average_Dice_loss)
+    
+    return average_CrossEntropy_loss, average_Dice_loss
 
-  decoder_params = [
-      p for name, p in mymodel.named_parameters()
-      if p.requires_grad and not name.startswith("encoder.")
-  ]
-
-  optimizer = torch.optim.Adam([
-      {"params": decoder_params, "lr": 1e-4},
-  ])
-
-  scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-      optimizer, mode="min", factor=0.5, patience=5
-  )
-
-  checkpoint = torch.load('/content/drive/MyDrive/PascalVocSemanticSegmentation/SBDatasetCombined_epoch43Weights.pt')
-  mymodel.load_state_dict(checkpoint['model_state_dict'])
-  optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
-  scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
-
-  num_classes = 21
-  mymodel.train()
-  num_batches = len(trainLoader)
-  for epoch in range(0, 11) :
-
-    sum_loss = 0.0
-    sum_loss1 = 0.0
-    sum_loss2 = 0.0
-    cm = torch.zeros(num_classes, num_classes, dtype=torch.long, device=device)
-    for i, (img, seg) in enumerate(trainLoader):
-
-      img, seg = img.to(device), seg.to(device)
-      optimizer.zero_grad()
-
-      outputs = mymodel(img)
-
-      loss1, loss2 = criterion(outputs, seg)
-      loss = loss1 + loss2
-
-      loss.backward()
-      optimizer.step()
-      print(f'batch {i} ,total loss = {loss.item()}\n CrossEntropy loss = {loss1} ,Dice loss = {loss2}\n')
-
-      sum_loss += loss.item()
-      sum_loss1 += loss1.item()
-      sum_loss2 += loss2.item()
-
-      with torch.no_grad():
-        pred = outputs.argmax(1)
-        mask = seg != 255
-        idx = seg[mask] * num_classes + pred[mask]   # row = true, col = pred
-        cm += torch.bincount(idx, minlength=num_classes**2).reshape(num_classes, num_classes)
-
-
-    cm_np = cm.cpu().numpy().astype('float64')
-    bg_tp = cm_np[0, 0]
-    cm_np[0, 0] = np.nan
-
-    print(f'back ground TP = {bg_tp}')
-    fig = px.imshow(
-        cm_np,
-        x=labels,
-        y=labels,
-        text_auto='.2f',
-        color_continuous_scale='Blues',
-        labels=dict(x="Predicted", y="True"),
-        title='Train Confusion Matrix'
-    )
-
-    fig.update_layout(
-        width=850, height=850,
-        xaxis=dict(tickangle=-90, tickfont=dict(size=10)),
-        yaxis=dict(tickfont=dict(size=10)),
-        title_font_size=16
-    )
-    fig.update_traces(textfont=dict(size=9))
-    fig.show()
-
-    report_from_cm(cm, labels)
-
-    average_loss = sum_loss/num_batches
-    average_loss1 = sum_loss1/num_batches
-    average_loss2 = sum_loss2/num_batches
-
-    scheduler.step(average_loss)
-    print('epoch', epoch, ': total loss=', average_loss,'\n CrossEntropy loss =', average_loss1, ',Dice loss =', average_loss2)
-    gc.collect()
-
-
-    save_path = os.path.join(save_dir, f'deeplabv3+_epoch{epoch}Weights.pt')
-    torch.save({'model_state_dict': mymodel.state_dict(),'optimizer_state_dict': optimizer.state_dict(),
-                'scheduler_state_dict': scheduler.state_dict(),
-                }, save_path
-    )
+  def fit(self, train_loader, val_loader, epochs):
+    for epoch in range(1, epochs + 1):
+      train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
+      val_CE_loss, val_Dice_loss = self.validate(val_loader)
+      train_total_loss = train_CE_loss + train_Dice_loss
+      val_total_loss = val_CE_loss + val_Dice_loss
+      print(
+          f"Epoch [{epoch}/{epochs}] -\n"
+          f" Train total Loss: {train_total_loss:.4f} | Train CrossEntropy Loss: {train_CE_loss:.4f} | Train Dice Loss: {train_Dice_loss:.4f}\n"
+          f" Val total Loss: {val_total_loss:.4f} | Val CrossEntropy Loss: {val_CE_loss:.4f} | Val Dice Loss: {val_Dice_loss:.4f}\n"
+      )
+      
+        
