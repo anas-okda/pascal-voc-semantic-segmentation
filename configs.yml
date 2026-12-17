@@ -1,0 +1,20 @@
+batch_size_before_unfreeze: 32
+batch_size_after_unfreeze: 16
+
+optimizer:
+  decoder_LR : 1e-4
+  backbone_LR : 1e-5
+
+scheduler:
+  mode: min
+  factor: 0.5
+  patience: 2
+
+frozen_backbone:
+  batch_size: 32
+  epochs: 8
+
+unfrozen_backbone:
+  batch_size: 16
+  epochs: 14
+  
