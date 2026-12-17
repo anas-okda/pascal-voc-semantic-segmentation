@@ -15,3 +15,8 @@ unfrozen_backbone:
   batch_size: 16
   epochs: 14
   
+environment:
+  platform: kaggle
+  gpu_mode: multi
+  gpu_index: 0
+  num_workers: 2
