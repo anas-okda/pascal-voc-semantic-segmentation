@@ -12,7 +12,7 @@ from src.transforms import get_train_transform, get_val_transform
 
 
 def main():
-    with open("configs.yaml", "r", encoding="utf-8") as f:
+    with open("configs.yml", "r", encoding="utf-8") as f:
         configs = yaml.safe_load(f)
 
     env = configs["environment"]
