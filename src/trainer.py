@@ -35,7 +35,7 @@ class Trainer:
     return average_CrossEntropy_loss, average_Dice_loss    
 
   @torch.no_grad()
-  def validate(self, val_loader):
+  def evaluate(self, loader):
     self.model.eval()
     sum_CrossEntropy_loss = 0.0
     sum_Dice_loss = 0.0
@@ -46,7 +46,7 @@ class Trainer:
       output = self.model(input)
       CrossEntropy_loss, Dice_loss = self.criterion(output, ground_truth)
       DiceCE_loss = CrossEntropy_loss + Dice_loss
-      print(f'batch {i} ,total loss = {DiceCE_loss.item()}\n CrossEntropy loss = {CrossEntropy_loss} ,Dice loss = {Dice_loss}\n')
+      print(f'EVALUATION :\nbatch {i} ,total loss = {DiceCE_loss.item()}\n CrossEntropy loss = {CrossEntropy_loss} ,Dice loss = {Dice_loss}\n')
       sum_CrossEntropy_loss += CrossEntropy_loss.item()
       sum_Dice_loss += Dice_loss.item()
 
@@ -59,7 +59,7 @@ class Trainer:
   def fit(self, train_loader, val_loader, epochs):
     for epoch in range(1, epochs + 1):
       train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
-      val_CE_loss, val_Dice_loss = self.validate(val_loader)
+      val_CE_loss, val_Dice_loss = self.evaluate(val_loader)
       train_total_loss = train_CE_loss + train_Dice_loss
       val_total_loss = val_CE_loss + val_Dice_loss
       print(
