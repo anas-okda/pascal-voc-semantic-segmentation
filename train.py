@@ -78,6 +78,7 @@ def main():
         optimizer=optimizer,
         scheduler=scheduler,
         device=device,
+        save_dir=paths['save_dir']
     )
     
     trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'])
