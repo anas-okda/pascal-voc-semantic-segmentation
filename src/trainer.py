@@ -9,6 +9,7 @@ class Trainer:
     self.optimizer = optimizer
     self.scheduler = scheduler
     self.device = device
+    self.save_dir = save_dir
 
   def train_one_epoch(self, train_loader):
     self.model.train()
