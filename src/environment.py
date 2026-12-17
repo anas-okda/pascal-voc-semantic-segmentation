@@ -12,7 +12,7 @@ def get_env_paths(platform: str) -> dict:
     elif platform == "kaggle":
         voc_path = "/kaggle/input/datasets/gopalbhattrai/pascal-voc-2012-dataset"
         sbd_path = "/kaggle/input/datasets/anasokda/sbdataset"
-        save_dir = "/kaggle/working"
+        save_dir = "/kaggle/working/output"
         best_weights = "/kaggle/input/models/anasokda/deeplabv3-epoch22/pytorch/default/1/deeplabv3+_epoch22Weights.pt"
     else:
         raise ValueError(f"Unsupported platform: {platform}")
