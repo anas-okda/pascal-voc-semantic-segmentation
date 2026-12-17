@@ -1,14 +1,20 @@
 import torch
+import torch.nn as nn
 from torch.utils.data import DataLoader
+import yaml
 
-from src.environment import get_env_paths
+from src.dataset import CombinedSegDataset
+from src.environment import get_env_paths, get_device_config, NUM_WORKERS
 from src.losses import DiceCELoss
-from src.models.deeplabv3plus import DeepLabV3Plus  # أو UNet من src.models.unet
+from src.models.deeplabv3plus import DeepLabV3Plus 
 from src.trainer import Trainer
-from src.transforms import get_train_transforms, get_val_transforms
+from src.transforms import get_train_transforms
 
 
 def main():
+    with open("config.yaml", "r", encoding="utf-8") as f:
+        configs = yaml.safe_load(f)
+        
     # 1. الجهاز والمسارات حسب المنصة ("kaggle" أو "colab") في environment.py
     device_configs = get_device_config()
     paths = get_env_paths()
@@ -22,38 +28,49 @@ def main():
     train_dataset = CombinedSegDataset(
         voc_ids_path=paths["voc_ids_path"],
         sbd_ids_path=paths["sbd_ids_path"],
-        transforms=train_transforms,
+        transform=train_transforms,
     )
     val_dataset = CombinedSegDataset(
         voc_ids_path=paths["val_ids_path"],
         sbd_ids_path=None,
-        transforms=None,
+        transform=None,
     )
 
     train_loader = DataLoader(
         train_dataset,
-        batch_size=8,
+        batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=True,
-        num_workers=2,
+        num_workers=NUM_WORKERS,
         pin_memory=True,
     )
     val_loader = DataLoader(
         val_dataset,
-        batch_size=8,
+        batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=False,
-        num_workers=2,
+        num_workers=NUM_WORKERS,
         pin_memory=True,
     )
 
-    # 4. الموديل، الـ Loss، الـ Optimizer، والـ Scheduler
     model = DeepLabV3Plus(num_classes=21).to(device)
+    if use_data_parallel:
+        model = nn.DataParallel(model)
+    base_model = model.module if isinstance(model, nn.DataParallel) else model
+    
     criterion = DiceCELoss().to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
+
+    for param in base_model.encoder.parameters():
+        param.requires_grad = False
+        
+    decoder_params = list(base_model.decoder.parameters())
+
+    optimizer = torch.optim.Adam([
+        {"params": decoder_params, "lr": configs['optimizer']['decoder_LR']},
+    ])
+
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode="min", factor=0.5, patience=3
+        optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
     )
 
-    # 5. تشغيل التدريب من الصفر عبر Trainer
     trainer = Trainer(
         model=model,
         criterion=criterion,
@@ -61,7 +78,47 @@ def main():
         scheduler=scheduler,
         device=device,
     )
-    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=20)
+    
+    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'])
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=configs['unfrozen_backbone']['batch_size'],
+        shuffle=True,
+        num_workers=NUM_WORKERS,
+        pin_memory=True,
+    )
+    
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=configs['unfrozen_backbone']['batch_size'],
+        shuffle=False,
+        num_workers=NUM_WORKERS,
+        pin_memory=True,
+    )
+
+    for layer in [base_model.encoder.layer3, base_model.encoder.layer4]:
+        for param in layer.parameters():
+            param.requires_grad = True
+
+    backbone_unfrozen_params = [
+      p for name, p in base_model.named_parameters()
+      if p.requires_grad and (
+          name.startswith("encoder.layer3.") or name.startswith("encoder.layer4.")
+      )
+    ]
+
+    optimizer = torch.optim.Adam([
+      {"params": backbone_unfrozen_params, "lr": configs['optimizer']['encoder']},
+      {"params": decoder_params, "lr": configs['optimizer']['decoder']},
+    ])
+    
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
+    )
+
+    trainer.optimizer, trainer.model, trainer.scheduler = optimizer, model, scheduler
+    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['unfrozen_backbone']['epochs'])
 
 
 if __name__ == "__main__":
