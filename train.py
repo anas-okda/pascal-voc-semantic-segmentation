@@ -8,7 +8,7 @@ from src.environment import get_env_paths, get_device_config, NUM_WORKERS
 from src.losses import DiceCELoss
 from src.models.deeplabv3plus import DeepLabV3Plus 
 from src.trainer import Trainer
-from src.transforms import get_train_transforms
+from src.transforms import get_train_transform, get_val_transform
 
 
 def main():
@@ -22,18 +22,19 @@ def main():
     use_data_parallel = device_configs["use_data_parallel"]
 
     # 2. التحويلات (Transforms)
-    train_transforms = get_train_transforms()
+    train_transform = get_train_transform()
+    val_transform = get_val_transform()
 
     # 3. الداتاسيت والـ DataLoaders (عدّل أسماء الكلاسات/المعاملات حسب dataset.py عندك)
     train_dataset = CombinedSegDataset(
         voc_ids_path=paths["voc_ids_path"],
         sbd_ids_path=paths["sbd_ids_path"],
-        transform=train_transforms,
+        transform=train_transform,
     )
     val_dataset = CombinedSegDataset(
         voc_ids_path=paths["val_ids_path"],
         sbd_ids_path=None,
-        transform=None,
+        transform=val_transform,
     )
 
     train_loader = DataLoader(
