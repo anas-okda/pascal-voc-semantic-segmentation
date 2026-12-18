@@ -22,8 +22,8 @@ unfrozen_backbone:
   epochs: 1
   
 environment:
-  platform: colab
-  gpu_mode: single
+  platform: 'colab'
+  gpu_mode: 'multi'
   gpu_index: 0
   num_workers: 2
 
