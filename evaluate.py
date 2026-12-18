@@ -20,14 +20,11 @@ def main():
     device = device_configs["device"]
     use_data_parallel = device_configs["use_data_parallel"]
 
-    val_transform = get_val_transform()
-
     val_dataset = CombinedSegDataset(
         voc_ids_path=paths["val_ids_path"],
         sbd_ids_path=None,
-        transform=val_transform,
+        transform=get_val_transform(),
     )
-  
     val_loader = DataLoader(
         val_dataset,
         batch_size=configs['unfrozen_backbone']['batch_size'],
@@ -35,7 +32,6 @@ def main():
         num_workers=env["num_workers"],
         pin_memory=True,
     )
-
     model = DeepLabV3Plus(num_classes=21).to(device)
     if use_data_parallel:
         model = nn.DataParallel(model)
