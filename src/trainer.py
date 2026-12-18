@@ -4,7 +4,7 @@ from tqdm import tqdm
 
 
 class Trainer:
-  def __init__(self, model, criterion, optimizer, scheduler, device, save_dir, num_classes=21, best_loss=float("inf")):
+  def __init__(self, model, criterion, optimizer, scheduler, device, save_dir, save_model=False, num_classes=21, best_loss=float("inf")):
     self.model = model
     self.criterion = criterion
     self.optimizer = optimizer
@@ -13,6 +13,7 @@ class Trainer:
     self.save_dir = save_dir
     self.num_classes = num_classes
     self.best_loss = best_loss
+    self.save_model = save_model
 
   def train_one_epoch(self, train_loader):
     self.model.train()
@@ -85,7 +86,8 @@ class Trainer:
   
       if val_metrics["total_loss"] < self.best_loss:
         self.best_loss = val_metrics["loss"]
-        model = getattr(self.model, "module", self.model)  
-        torch.save(model.state_dict(), os.path.join(self.save_dir, "best.pt"))
+        if self.save_model:
+          model = getattr(self.model, "module", self.model)  
+          torch.save(model.state_dict(), os.path.join(self.save_dir, "best.pt"))
 
       
