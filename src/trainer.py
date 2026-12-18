@@ -16,7 +16,8 @@ class Trainer:
     self.save_model = save_model
     self.epochs = 0
 
-  def load_weights(self, weights_path):
+  def load_weights(self, weights_dir):
+    weights_path = os.path.join(self.save_dir, "best.pt")
     checkpoint = torch.load(weights_path, map_location=self.device, weights_only=True)
     state_dict = checkpoint.get("model_state_dict", checkpoint)
     state_dict = {key.removeprefix("module."): value for key, value in state_dict.items()}
