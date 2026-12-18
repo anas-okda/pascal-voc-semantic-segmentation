@@ -1,7 +1,4 @@
 import torch
-import matplotlib.pyplot as plt
-import numpy as np
-import torch
 
 VOC_CLASS_NAMES = [
     "background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus",
@@ -39,7 +36,6 @@ class Evaluator:
     for position, (prediction, ground_truth) in enumerate(zip(predictions, masks)):
       is_valid = ground_truth != self.ignore_index
       valid_pixels = is_valid.sum().item()
-      all_ious = []
       ious_by_size = {"small": [], "medium": [], "large": []}
   
       for class_index in torch.unique(ground_truth[is_valid]).tolist():
@@ -60,7 +56,6 @@ class Evaluator:
           
   @torch.no_grad()
   def run(self, loader):
-    self.loader = loader
     self.model.eval()
     num_classes = len(self.class_names)
     confusion_matrix = torch.zeros(num_classes, num_classes, dtype=torch.long, device=self.device)
