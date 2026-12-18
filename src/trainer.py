@@ -38,7 +38,7 @@ class Trainer:
   def validate(self, loader):
     self.model.eval()
     sum_CrossEntropy_loss, sum_Dice_loss = 0.0, 0.0
-    number_of_batches = len(train_loader)
+    number_of_batches = len(loader)
     cm = torch.zeros(self.num_classes, self.num_classes, dtype=torch.long, device=self.device)
 
     for images, masks in tqdm(loader, desc="val", leave=False):
@@ -49,8 +49,8 @@ class Trainer:
       sum_Dice_loss += Dice_loss.item()
 
       valid = masks != 255
-      idx = masks[valid] * k + logits.argmax(dim=1)[valid] 
-      cm += torch.bincount(idx, minlength=k * k).reshape(k, k)
+      idx = masks[valid] * self.num_classes + logits.argmax(dim=1)[valid] 
+      cm += torch.bincount(idx, minlength=self.num_classes * self.num_classes).reshape(self.num_classes, self.num_classes)
 
     inter = cm.diag().float()
     union = (cm.sum(0) + cm.sum(1) - cm.diag()).float()
@@ -60,7 +60,7 @@ class Trainer:
     average_Dice_loss = sum_Dice_loss / number_of_batches
     
     return {
-        "ce": average_CrossEntropy_loss
+        "ce": average_CrossEntropy_loss,
         "dice": average_Dice_loss,
         "total_loss": average_CrossEntropy_loss + average_Dice_loss,
         "mIoU": (inter[present] / union[present]).mean().item(),
@@ -70,7 +70,7 @@ class Trainer:
     for epoch in range(1, epochs + 1):
       train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
       val = self.validate(val_loader)
-      self.scheduler.step(val["total"])
+      self.scheduler.step(val["total_loss"])
             
       learning_rates = [group["lr"] for group in self.optimizer.param_groups]
       decoder_learning_rate = learning_rates[-1]
@@ -80,10 +80,10 @@ class Trainer:
         learning_rate_text = f"encoder lr {learning_rates[0]:.1e} | " + learning_rate_text
 
       print(f"Epoch {epoch}/{epochs} | {learning_rate_text}")
-      print(f"  train | loss {train_CE_loss + train_Dice_loss:.4f} (CE {train_CE_loss:.4f} + Dice {train_dice:.4f})")
-      print(f"  val   | loss {val_metrics['loss']:.4f} (CE {val_metrics['ce']:.4f} + Dice {val_metrics['dice']:.4f}) | mIoU {val_metrics['mIoU']:.4f}")
+      print(f"  train | loss {train_CE_loss + train_Dice_loss:.4f} (CE {train_CE_loss:.4f} + Dice {train_Dice_loss:.4f})")
+      print(f"  val   | loss {val['total_loss']:.4f} (CE {val['ce']:.4f} + Dice {val['dice']:.4f}) | mIoU {val['mIoU']:.4f}")
   
-      if val_metrics["loss"] < self.best_loss:
+      if val_metrics["total_loss"] < self.best_loss:
         self.best_loss = val_metrics["loss"]
         model = getattr(self.model, "module", self.model)  
         torch.save(model.state_dict(), os.path.join(self.save_dir, "best.pt"))
