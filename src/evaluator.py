@@ -117,4 +117,9 @@ class Evaluator:
       count = self.size_image_count[size_name]
       mean_iou = self.size_iou_sum[size_name] / count if count else float("nan")
       print(f"{size_name:<8}n = {count:<6}IoU = {mean_iou:.2f}")
-      
+
+  def analyize(self):
+    self.summary()
+    self.per_class_table()
+    self.top_confusions()
+    self.print_per_size_iou()
