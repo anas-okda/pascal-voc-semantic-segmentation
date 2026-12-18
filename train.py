@@ -6,7 +6,7 @@ import yaml
 from src.dataset import CombinedSegDataset
 from src.environment import get_env_paths, get_device_config
 from src.losses import DiceCELoss
-from src.models.deeplabv3plus import DeepLabV3Plus 
+from src.models import UNet, DeepLabV3Plus
 from src.trainer import Trainer
 from src.transforms import get_train_transform, get_val_transform
 
