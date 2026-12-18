@@ -6,10 +6,28 @@ import yaml
 from src.dataset import CombinedSegDataset
 from src.environment import get_env_paths, get_device_config
 from src.losses import DiceCELoss
-from src.models import MODELS
+from src.models import MODELS, UNet, DeepLabV3Plus
 from src.trainer import Trainer
 from src.transforms import get_train_transform, get_val_transform
 
+def split_parameters(base_model):
+  if isinstance(base_model, DeepLabV3Plus):
+    encoder_modules = [base_model.encoder]
+    deep_encoder_modules = [base_model.encoder.layer3, base_model.encoder.layer4]
+    decoder_parameters = list(base_model.decoder.parameters())
+  elif isinstance(base_model, UNet):
+    encoder_modules = [base_model.backbone]
+    deep_encoder_modules = [base_model.backbone.layer3, base_model.backbone.layer4]
+    backbone_parameter_ids = {id(parameter) for parameter in base_model.backbone.parameters()}
+    decoder_parameters = [parameter for parameter in base_model.parameters() if id(parameter) not in backbone_parameter_ids]
+  else:
+    raise ValueError(f"Unsupported model: {type(base_model).__name__}")
+
+  return {
+      "encoder": [parameter for module in encoder_modules for parameter in module.parameters()],
+      "deep_encoder": [parameter for module in deep_encoder_modules for parameter in module.parameters()],
+      "decoder": decoder_parameters,
+  }
 
 def update_loader_batchsize(loader: DataLoader, batch_size: int, shuffle: bool) -> DataLoader:
   return DataLoader(
@@ -20,29 +38,14 @@ def update_loader_batchsize(loader: DataLoader, batch_size: int, shuffle: bool) 
       pin_memory=loader.pin_memory,
   )
 
-def unfreeze_backbone(base_model, layers=("layer3", "layer4")):
-  for layer_name in layers:
-    layer = getattr(base_model.encoder, layer_name)
-    for param in layer.parameters():
-      param.requires_grad = True
+def unfreeze_backbone(parameters):
+  for parameter in parameters["deep_encoder"]:
+    parameter.requires_grad = True
 
-def build_stage2_optimizer_and_scheduler(base_model, configs):
-  decoder_params = list(base_model.decoder.parameters())
-  backbone_unfrozen_params = [
-      p
-      for name, p in base_model.named_parameters()
-      if p.requires_grad
-      and (
-          name.startswith("encoder.layer3.")
-          or name.startswith("encoder.layer4.")
-      )
-  ]
+def build_stage2_optimizer_and_scheduler(parameters, configs):
   optimizer = torch.optim.Adam([
-      {
-          "params": backbone_unfrozen_params,
-          "lr": configs["optimizer"]["encoder_LR"],
-      },
-      {"params": decoder_params, "lr": configs["optimizer"]["decoder_LR"]},
+      {"params": parameters["deep_encoder"], "lr": configs["optimizer"]["encoder_LR"]},
+      {"params": parameters["decoder"], "lr": configs["optimizer"]["decoder_LR"]},
   ])
   scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
       optimizer,
@@ -93,11 +96,12 @@ def main():
         model = nn.DataParallel(model)
     base_model = model.module if isinstance(model, nn.DataParallel) else model
     
-    for param in base_model.encoder.parameters():
-        param.requires_grad = False
-        
+    parameters = split_parameters(base_model)
+    for parameter in parameters["encoder"]:
+        parameter.requires_grad = False
+    
     optimizer = torch.optim.Adam([
-        {"params": list(base_model.decoder.parameters()), "lr": configs['optimizer']['decoder_LR']},
+        {"params": parameters["decoder"], "lr": configs["optimizer"]["decoder_LR"]},
     ])
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
@@ -116,10 +120,10 @@ def main():
     trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'], check_point=configs['check_point']['stage1'])
   
     # -----------------------------------STAGE 2-------------------------------------
-    unfreeze_backbone(base_model)
+    unfreeze_backbone(parameters)
     train_loader = update_loader_batchsize(train_loader, batch_size=configs['unfrozen_backbone']['batch_size'], shuffle=True)
     val_loader = update_loader_batchsize(val_loader, batch_size=configs['unfrozen_backbone']['batch_size'], shuffle=False)
-    optimizer, scheduler = build_stage2_optimizer_and_scheduler(base_model, configs)
+    optimizer, scheduler = build_stage2_optimizer_and_scheduler(parameters, configs)
     trainer.optimizer, trainer.scheduler = optimizer, scheduler
     trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['unfrozen_backbone']['epochs'], check_point=configs['check_point']['stage2'])
 
