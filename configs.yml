@@ -1,7 +1,7 @@
 model: DeepLabV3Plus
 
 check_point:
-  stage1 : True
+  stage1 : False
   stage2 : False
 
 optimizer:
@@ -19,11 +19,11 @@ frozen_backbone:
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 1
+  epochs: 0
   
 environment:
-  platform: 'kaggle'
-  gpu_mode: 'multi'
+  platform: 'colab'
+  gpu_mode: 'single'
   gpu_index: 0
   num_workers: 2
 
