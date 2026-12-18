@@ -5,7 +5,7 @@ import yaml
 
 from src.dataset import CombinedSegDataset
 from src.environment import get_env_paths, get_device_config
-from src.models.deeplabv3plus import DeepLabV3Plus 
+from src.models import UNet, DeepLabV3Plus
 from src.transforms import get_val_transform
 from src.evaluator import Evaluator
 
@@ -32,17 +32,14 @@ def main():
         num_workers=env["num_workers"],
         pin_memory=True,
     )
-    model = DeepLabV3Plus(num_classes=21).to(device)
+    model = configs["model"](num_classes=21).to(device)
     if use_data_parallel:
         model = nn.DataParallel(model)
 
     evaluator = Evaluator(model, device)
     evaluator.load_weights(paths['best_weights'])
     evaluator.run(val_loader)
-    evaluator.summary()
-    evaluator.per_class_table()
-    evaluator.top_confusions()
-    evaluator.print_per_size_iou()
+    evaluator.analyize()
 
 
 if __name__ == "__main__":
