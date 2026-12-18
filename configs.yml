@@ -9,11 +9,11 @@ scheduler:
 
 frozen_backbone:
   batch_size: 32
-  epochs: 0
+  epochs: 8
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 1
+  epochs: 14
   
 environment:
   platform: kaggle
