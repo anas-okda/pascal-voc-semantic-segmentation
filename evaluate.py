@@ -61,12 +61,12 @@ def main():
     )
 
     evaluator = Evaluator(base_model, device)
-    Evaluator.load_weights(paths['best_weights'])
-    Evaluator.run(val_loader)
-    Evaluator.summry()
-    Evaluator.per_class_table()
-    Evaluator.top_confusions()
-    Evaluator.print_per_size_iou()
+    evaluator.load_weights(paths['best_weights'])
+    evaluator.run(val_loader)
+    evaluator.summry()
+    evaluator.per_class_table()
+    evaluator.top_confusions()
+    evaluator.print_per_size_iou()
 
 
 if __name__ == "__main__":
