@@ -113,7 +113,7 @@ def main():
         save_dir=paths['save_dir']
         save_model=configs['save_model']
     )
-    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'])
+    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'], check_point=configs['check_point']['stage1'])
   
     # -----------------------------------STAGE 2-------------------------------------
     unfreeze_backbone_stages(base_model)
@@ -121,7 +121,7 @@ def main():
     val_loader = update_loader(val_loader, batch_size=configs['unfrozen_backbone']['batch_size'], shuffle=False)
     optimizer, scheduler = build_stage2_optimizer_and_scheduler(base_model, configs)
     trainer.optimizer, trainer.scheduler = optimizer, scheduler
-    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['unfrozen_backbone']['epochs'])
+    trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['unfrozen_backbone']['epochs'], check_point=configs['check_point']['stage2'])
 
 
 if __name__ == "__main__":
