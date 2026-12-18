@@ -14,6 +14,18 @@ class Trainer:
     self.num_classes = num_classes
     self.best_loss = best_loss
     self.save_model = save_model
+    self.epochs = 0
+
+  def load_weights(self, weights_path):
+    checkpoint = torch.load(weights_path, map_location=self.device, weights_only=True)
+    state_dict = checkpoint.get("model_state_dict", checkpoint)
+    state_dict = {key.removeprefix("module."): value for key, value in state_dict.items()}
+    getattr(self.model, "module", self.model).load_state_dict(state_dict)
+
+    self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+    self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+    self.epochs = checkpoint["epoch"]
+    self.best_loss = checkpoint["best_loss"]
 
   def train_one_epoch(self, train_loader):
     self.model.train()
@@ -67,27 +79,37 @@ class Trainer:
         "mIoU": (inter[present] / union[present]).mean().item(),
     }
 
-  def fit(self, train_loader, val_loader, epochs):
+  def fit(self, train_loader, val_loader, epochs, check_point=False):
+    if check_point : self.load_weights(self.save_dir)
+    
     for epoch in range(1, epochs + 1):
       train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
       val = self.validate(val_loader)
-      self.scheduler.step(val["total_loss"])
-            
+           
       learning_rates = [group["lr"] for group in self.optimizer.param_groups]
       decoder_learning_rate = learning_rates[-1]
       has_encoder = len(learning_rates) > 1
       learning_rate_text = f"decoder lr {decoder_learning_rate:.1e}"
       if has_encoder:
         learning_rate_text = f"encoder lr {learning_rates[0]:.1e} | " + learning_rate_text
+      self.scheduler.step(val["total_loss"])
 
-      print(f"Epoch {epoch}/{epochs} | {learning_rate_text}")
+      print(f"Epoch {self.epochs+epoch}/{self.epochs+epochs} | {learning_rate_text}")
       print(f"  train | loss {train_CE_loss + train_Dice_loss:.4f} (CE {train_CE_loss:.4f} + Dice {train_Dice_loss:.4f})")
       print(f"  val   | loss {val['total_loss']:.4f} (CE {val['ce']:.4f} + Dice {val['dice']:.4f}) | mIoU {val['mIoU']:.4f}")
   
-      if val_metrics["total_loss"] < self.best_loss:
-        self.best_loss = val_metrics["loss"]
+      if val["total_loss"] < self.best_loss:
+        self.best_loss = val["total_loss"]
         if self.save_model:
           model = getattr(self.model, "module", self.model)  
-          torch.save(model.state_dict(), os.path.join(self.save_dir, "best.pt"))
+          torch.save({
+              "model_state_dict": model.state_dict(),
+              "optimizer_state_dict": self.optimizer.state_dict(),
+              "scheduler_state_dict": self.scheduler.state_dict(),
+              "epoch": self.epochs + epoch,
+              "best_loss": self.best_loss,
+          }, os.path.join(self.save_dir, "best.pt"))
+          
+    self.epochs += epochs
 
       
