@@ -153,4 +153,4 @@ class Evaluator:
     self.per_class_table()
     self.top_confusions()
     self.print_per_size_iou()
-    self.plot_results(save_plots)
+    self.plot_results(self.save_plots)
