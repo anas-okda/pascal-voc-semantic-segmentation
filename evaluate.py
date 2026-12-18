@@ -63,7 +63,7 @@ def main():
     evaluator = Evaluator(base_model, device)
     evaluator.load_weights(paths['best_weights'])
     evaluator.run(val_loader)
-    evaluator.summry()
+    evaluator.summary()
     evaluator.per_class_table()
     evaluator.top_confusions()
     evaluator.print_per_size_iou()
