@@ -1,3 +1,5 @@
+model : DeepLabV3Plus
+
 optimizer:
   decoder_LR : .0001
   encoder_LR : .00001
