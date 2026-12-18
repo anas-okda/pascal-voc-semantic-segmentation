@@ -41,24 +41,6 @@ def main():
     if use_data_parallel:
         model = nn.DataParallel(model)
     base_model = model.module if isinstance(model, nn.DataParallel) else model
-        
-    decoder_params = list(base_model.decoder.parameters())
-
-    backbone_unfrozen_params = [
-      p for name, p in base_model.named_parameters()
-      if p.requires_grad and (
-          name.startswith("encoder.layer3.") or name.startswith("encoder.layer4.")
-      )
-    ]
-
-    optimizer = torch.optim.Adam([
-      {"params": backbone_unfrozen_params, "lr": configs['optimizer']['encoder_LR']},
-      {"params": decoder_params, "lr": configs['optimizer']['decoder_LR']},
-    ])
-    
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
-    )
 
     evaluator = Evaluator(base_model, device)
     evaluator.load_weights(paths['best_weights'])
