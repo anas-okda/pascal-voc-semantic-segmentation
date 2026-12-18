@@ -11,7 +11,7 @@ from src.trainer import Trainer
 from src.transforms import get_train_transform, get_val_transform
 
 
-def update_loader(loader: DataLoader, batch_size: int, shuffle: bool) -> DataLoader:
+def update_loader_batchsize(loader: DataLoader, batch_size: int, shuffle: bool) -> DataLoader:
   return DataLoader(
       dataset=loader.dataset,
       batch_size=batch_size,
@@ -20,7 +20,7 @@ def update_loader(loader: DataLoader, batch_size: int, shuffle: bool) -> DataLoa
       pin_memory=loader.pin_memory,
   )
 
-def unfreeze_backbone_stages(base_model, layers=("layer3", "layer4")):
+def unfreeze_backbone(base_model, layers=("layer3", "layer4")):
   for layer_name in layers:
     layer = getattr(base_model.encoder, layer_name)
     for param in layer.parameters():
@@ -88,7 +88,7 @@ def main():
         pin_memory=True,
     )
 
-    model = DeepLabV3Plus(num_classes=21).to(device)
+    model = configs["model"](num_classes=21).to(device)
     if use_data_parallel:
         model = nn.DataParallel(model)
     base_model = model.module if isinstance(model, nn.DataParallel) else model
@@ -102,13 +102,16 @@ def main():
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer, mode=configs['scheduler']['mode'], factor=configs['scheduler']['factor'], patience=configs['scheduler']['patience']
     )
+    criterion = DiceCELoss().to(device)
+  
     trainer = Trainer(
         model=model,
-        criterion=DiceCELoss().to(device),
+        criterion=criterion,
         optimizer=optimizer,
         scheduler=scheduler,
         device=device,
         save_dir=paths['save_dir']
+        save_model=configs['save_model']
     )
     trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'])
   
