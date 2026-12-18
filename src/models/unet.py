@@ -6,7 +6,7 @@ from torchvision.models._utils import IntermediateLayerGetter
 
 
 class UNet(nn.Module):
-  def __init__(self):
+  def __init__(self, num_classes=21):
     super().__init__()
     resnet = resnet50(weights=ResNet50_Weights.DEFAULT)
     self.backbone = IntermediateLayerGetter(resnet,
@@ -48,7 +48,7 @@ class UNet(nn.Module):
     self.bn4_2 = nn.BatchNorm2d(64)
 
     self.up5 = nn.ConvTranspose2d(in_channels=64 , out_channels=32  , kernel_size=3, stride=2, padding=1, output_padding=1)
-    self.merge5 = nn.Conv2d(35, 21, kernel_size=1)
+    self.merge5 = nn.Conv2d(35, num_classes, kernel_size=1)
 
     self.relu = nn.ReLU(inplace=True)
 
