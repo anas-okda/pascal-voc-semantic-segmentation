@@ -19,10 +19,6 @@ class UNet(nn.Module):
                                                           }
     )
 
-    for name, param in self.backbone.named_parameters():
-      if name.startswith("layer1."):
-          param.requires_grad = False
-
     self.up1 = nn.ConvTranspose2d(in_channels=2048, out_channels=1024, kernel_size=3, stride=2, padding=1, output_padding=1)
     self.bn1_1 = nn.BatchNorm2d(1024)
     self.merge1 = nn.Conv2d(2048, 1024, kernel_size=3, padding=1, bias=False)
