@@ -5,7 +5,7 @@ import yaml
 
 from src.dataset import CombinedSegDataset
 from src.environment import get_env_paths, get_device_config
-from src.models import UNet, DeepLabV3Plus
+from src.models import MODELS
 from src.transforms import get_val_transform
 from src.evaluator import Evaluator
 
@@ -32,7 +32,7 @@ def main():
         num_workers=env["num_workers"],
         pin_memory=True,
     )
-    model = configs["model"](num_classes=21).to(device)
+    model = MODELS[configs["model"]](num_classes=21).to(device)
     if use_data_parallel:
         model = nn.DataParallel(model)
 
