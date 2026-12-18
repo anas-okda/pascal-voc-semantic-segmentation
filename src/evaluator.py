@@ -1,4 +1,6 @@
+import os
 import torch
+import matplotlib.pyplot as plt
 
 VOC_CLASS_NAMES = [
     "background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus",
@@ -8,13 +10,14 @@ VOC_CLASS_NAMES = [
 
 
 class Evaluator:
-  def __init__(self, model, device, class_names=VOC_CLASS_NAMES, ignore_index=255):
+  def __init__(self, model, device, save_plots=None, class_names=VOC_CLASS_NAMES, ignore_index=255):
     self.model = model
     self.device = device
+    self.save_plots = save_plots
     self.class_names = class_names
     self.ignore_index = ignore_index
     self.confusion_matrix = None  
-
+    
     self.small_threshold, self.large_threshold = 0.01, 0.10
     self.size_iou_sum = {"small": 0.0, "medium": 0.0, "large": 0.0}
     self.size_image_count = {"small": 0, "medium": 0, "large": 0}
@@ -118,8 +121,36 @@ class Evaluator:
       mean_iou = self.size_iou_sum[size_name] / count if count else float("nan")
       print(f"{size_name:<8}n = {count:<6}IoU = {mean_iou:.2f}")
 
+  def plot_results(self, save_dir=None):
+    metrics = self.per_class_metrics()
+    names = self.class_names
+    iou = metrics["iou"].nan_to_num()
+    order = iou.argsort().tolist()
+    normalized = (self.confusion_matrix / self.confusion_matrix.sum(dim=1, keepdim=True)).nan_to_num().numpy()
+
+    figure, axis = plt.subplots(figsize=(8, 7))
+    axis.barh([names[index] for index in order], iou[order].numpy())
+    axis.axvline(iou.mean().item(), color="red", linestyle="--")
+    axis.set(xlim=(0, 1), xlabel="IoU", title=f"Per-class IoU (mean {iou.mean():.3f})")
+    figure.tight_layout()
+    if save_dir:
+      os.makedirs(save_dir, exist_ok=True)
+      figure.savefig(os.path.join(save_dir, "per_class_iou.png"), dpi=150)
+    plt.show()
+
+    figure, axis = plt.subplots(figsize=(11, 10))
+    axis.imshow(normalized, cmap="Blues", vmin=0, vmax=0.3)
+    axis.set_xticks(range(len(names)), names, rotation=90)
+    axis.set_yticks(range(len(names)), names)
+    axis.set(xlabel="predicted", ylabel="ground truth", title="Confusion matrix (row-normalized)")
+    figure.tight_layout()
+    if save_dir:
+      figure.savefig(os.path.join(save_dir, "confusion_matrix.png"), dpi=150)
+    plt.show()
+
   def analyize(self):
     self.summary()
     self.per_class_table()
     self.top_confusions()
     self.print_per_size_iou()
+    self.plot_results(save_plots)
