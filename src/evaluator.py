@@ -116,7 +116,7 @@ class Evaluator:
       true_class, predicted_class = divmod(flat_index.item(), len(self.class_names))
       print(f"{self.class_names[true_class]:>12} -> {self.class_names[predicted_class]:<12} {100 * value:.1f}%")
 
-  def print_size_and_worst(self):
+  def print_per_size_iou(self):
     print(f"IoU by object size (small < {self.small_threshold:.0%}, large >= {self.large_threshold:.0%})")
     for size_name in ("small", "medium", "large"):
       count = self.size_image_count[size_name]
