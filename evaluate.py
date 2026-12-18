@@ -14,8 +14,7 @@ def main():
     with open("configs.yml", "r", encoding="utf-8") as f:
         configs = yaml.safe_load(f)
 
-    env = configs["environment"]
-    
+    env = configs["environment"]    
     device_configs = get_device_config(env["gpu_mode"], env["gpu_index"])
     paths = get_env_paths(env["platform"])
     device = device_configs["device"]
@@ -42,7 +41,7 @@ def main():
         model = nn.DataParallel(model)
     base_model = model.module if isinstance(model, nn.DataParallel) else model
 
-    evaluator = Evaluator(base_model, device)
+    evaluator = Evaluator(model, device)
     evaluator.load_weights(paths['best_weights'])
     evaluator.run(val_loader)
     evaluator.summary()
