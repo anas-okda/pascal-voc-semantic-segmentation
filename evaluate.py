@@ -39,7 +39,6 @@ def main():
     model = DeepLabV3Plus(num_classes=21).to(device)
     if use_data_parallel:
         model = nn.DataParallel(model)
-    base_model = model.module if isinstance(model, nn.DataParallel) else model
 
     evaluator = Evaluator(model, device)
     evaluator.load_weights(paths['best_weights'])
