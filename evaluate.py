@@ -7,6 +7,7 @@ from src.dataset import CombinedSegDataset
 from src.environment import get_env_paths, get_device_config
 from src.models.deeplabv3plus import DeepLabV3Plus 
 from src.transforms import get_val_transform
+from src.evaluator import Evaluator
 
 
 def main():
