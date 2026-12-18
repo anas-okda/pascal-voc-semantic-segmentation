@@ -36,7 +36,7 @@ def main():
     if use_data_parallel:
         model = nn.DataParallel(model)
 
-    evaluator = Evaluator(model, device)
+    evaluator = Evaluator(model, device, save_plots=paths['save_dir'])
     evaluator.load_weights(paths['best_weights'])
     evaluator.run(val_loader)
     evaluator.analyize()
