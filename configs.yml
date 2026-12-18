@@ -22,9 +22,9 @@ unfrozen_backbone:
   epochs: 0
   
 environment:
-  platform: 'colab'
-  gpu_mode: 'single'
+  platform: 'kaggle'
+  gpu_mode: 'multi'
   gpu_index: 0
   num_workers: 2
 
-save_model: true
+save_model: false
