@@ -1,4 +1,8 @@
-model : DeepLabV3Plus
+model: DeepLabV3Plus
+
+check_point:
+  stage1 : False
+  stage2 : False
 
 optimizer:
   decoder_LR : .0001
