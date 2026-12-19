@@ -152,11 +152,26 @@ class Evaluator:
         figure.savefig(os.path.join(save_dir, "per_class_iou.png"), dpi=150)
     plt.show()
 
+    errors = normalized.copy()
+    np.fill_diagonal(errors, np.nan)
+    vmax = np.nanmax(errors)
+
     figure, axis = plt.subplots(figsize=(11, 10))
-    axis.imshow(normalized, cmap="Blues", vmin=0, vmax=0.3)
+    image = axis.imshow(errors, cmap="Blues", vmin=0, vmax=vmax)
+    figure.colorbar(image, ax=axis, fraction=0.046, pad=0.02, label="fraction of ground-truth pixels")
+
     axis.set_xticks(range(len(names)), names, rotation=90)
     axis.set_yticks(range(len(names)), names)
-    axis.set(xlabel="predicted", ylabel="ground truth", title="Confusion matrix (row-normalized)")
+    axis.set(xlabel="predicted", ylabel="ground truth",
+             title="Confusion matrix (row-normalized, diagonal masked)")
+
+    for i in range(errors.shape[0]):
+        for j in range(errors.shape[1]):
+            value = errors[i, j]
+            if not np.isnan(value) and value >= 0.05:
+                axis.text(j, i, f"{value:.2f}", ha="center", va="center", fontsize=7,
+                          color="white" if value > vmax * 0.6 else "black")
+
     figure.tight_layout()
     if save_dir:
         os.makedirs(save_dir, exist_ok=True)
