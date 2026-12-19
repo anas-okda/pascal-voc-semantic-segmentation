@@ -1,1 +1,30 @@
+model: DeepLabV3Plus
 
+check_point:
+  stage1 : False
+  stage2 : False
+
+optimizer:
+  decoder_LR : .0001
+  encoder_LR : .00001
+
+scheduler:
+  mode: min
+  factor: 0.5
+  patience: 2
+
+frozen_backbone:
+  batch_size: 32
+  epochs: 8
+
+unfrozen_backbone:
+  batch_size: 16
+  epochs: 14
+  
+environment:
+  platform: 'colab'
+  gpu_mode: 'single'
+  gpu_index: 0
+  num_workers: 2
+
+save_model: True
