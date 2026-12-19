@@ -27,4 +27,4 @@ environment:
   gpu_index: 0
   num_workers: 2
 
-save_model: True
+save_model: False
