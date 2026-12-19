@@ -1,4 +1,4 @@
-model: DeepLabV3Plus
+model: UNet
 
 check_point:
   stage1 : False
@@ -19,12 +19,12 @@ frozen_backbone:
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 0
+  epochs: 1
   
 environment:
-  platform: 'kaggle'
-  gpu_mode: 'multi'
+  platform: 'colab'
+  gpu_mode: 'single'
   gpu_index: 0
   num_workers: 2
 
-save_model: false
+save_model: True
