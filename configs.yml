@@ -15,11 +15,11 @@ scheduler:
 
 frozen_backbone:
   batch_size: 32
-  epochs: 0
+  epochs: 1
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 1
+  epochs: 0
   
 environment:
   platform: 'colab'
@@ -27,4 +27,4 @@ environment:
   gpu_index: 0
   num_workers: 2
 
-save_model: True
+save_model: False
