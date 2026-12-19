@@ -1,7 +1,7 @@
-model: DeepLabV3Plus
+model: UNet
 
 check_point:
-  stage1 : False
+  stage1 : True
   stage2 : False
 
 optimizer:
@@ -15,15 +15,15 @@ scheduler:
 
 frozen_backbone:
   batch_size: 32
-  epochs: 8
+  epochs: 0
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 14
+  epochs: 17
   
 environment:
-  platform: 'colab'
-  gpu_mode: 'single'
+  platform: 'kaggle'
+  gpu_mode: 'multi'
   gpu_index: 0
   num_workers: 2
 
