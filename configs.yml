@@ -1,7 +1,7 @@
-model: UNet
+model: DeepLabVPlus
 
 check_point:
-  stage1 : True
+  stage1 : False
   stage2 : False
 
 optimizer:
