@@ -19,7 +19,7 @@ frozen_backbone:
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 14
+  epochs: 6
   
 environment:
   platform: 'colab'
