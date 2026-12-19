@@ -15,7 +15,7 @@ scheduler:
 
 frozen_backbone:
   batch_size: 32
-  epochs: 1
+  epochs: 0
 
 unfrozen_backbone:
   batch_size: 16
@@ -27,4 +27,4 @@ environment:
   gpu_index: 0
   num_workers: 2
 
-save_model: False
+save_model: True
