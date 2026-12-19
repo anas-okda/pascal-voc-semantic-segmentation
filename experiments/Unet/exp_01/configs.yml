@@ -19,7 +19,7 @@ frozen_backbone:
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 0
+  epochs: 17
   
 environment:
   platform: 'kaggle'
