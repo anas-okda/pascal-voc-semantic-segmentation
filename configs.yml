@@ -15,15 +15,15 @@ scheduler:
 
 frozen_backbone:
   batch_size: 32
-  epochs: 0
+  epochs: 1
 
 unfrozen_backbone:
   batch_size: 16
   epochs: 1
   
 environment:
-  platform: 'kaggle'
-  gpu_mode: 'multi'
+  platform: 'colab'
+  gpu_mode: 'single'
   gpu_index: 0
   num_workers: 2
 
