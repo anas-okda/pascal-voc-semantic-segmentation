@@ -126,16 +126,30 @@ class Evaluator:
     names = self.class_names
     iou = metrics["iou"].nan_to_num()
     order = iou.argsort().tolist()
+    miou = iou.mean().item()
     normalized = (self.confusion_matrix / self.confusion_matrix.sum(dim=1, keepdim=True)).nan_to_num().numpy()
 
-    figure, axis = plt.subplots(figsize=(8, 7))
-    axis.barh([names[index] for index in order], iou[order].numpy())
-    axis.axvline(iou.mean().item(), color="red", linestyle="--")
-    axis.set(xlim=(0, 1), xlabel="IoU", title=f"Per-class IoU (mean {iou.mean():.3f})")
+    figure, axis = plt.subplots(figsize=(12, 5))
+    bars = axis.bar([names[i] for i in order], iou[order].numpy(), color="#636EFA", width=0.8)
+    axis.bar_label(bars, fmt="%.2f", padding=2, fontsize=9)
+
+    axis.axhline(miou, color="red", linestyle="--", linewidth=2)
+    axis.text(0.01, miou + 0.015, f"mIoU = {miou:.3f}", color="red",
+              fontsize=11, fontweight="bold", ha="left", va="bottom",
+              transform=axis.get_yaxis_transform())
+
+    axis.set_ylim(0, 1)
+    axis.set_ylabel("IoU")
+    axis.set_title("Per-class IoU")
+    axis.tick_params(axis="x", rotation=90)
+    axis.grid(axis="y", alpha=0.3)
+    axis.set_axisbelow(True)
+    for side in ("top", "right"):
+        axis.spines[side].set_visible(False)
     figure.tight_layout()
     if save_dir:
-      os.makedirs(save_dir, exist_ok=True)
-      figure.savefig(os.path.join(save_dir, "per_class_iou.png"), dpi=150)
+        os.makedirs(save_dir, exist_ok=True)
+        figure.savefig(os.path.join(save_dir, "per_class_iou.png"), dpi=150)
     plt.show()
 
     figure, axis = plt.subplots(figsize=(11, 10))
@@ -145,7 +159,8 @@ class Evaluator:
     axis.set(xlabel="predicted", ylabel="ground truth", title="Confusion matrix (row-normalized)")
     figure.tight_layout()
     if save_dir:
-      figure.savefig(os.path.join(save_dir, "confusion_matrix.png"), dpi=150)
+        os.makedirs(save_dir, exist_ok=True)
+        figure.savefig(os.path.join(save_dir, "confusion_matrix.png"), dpi=150)
     plt.show()
 
   def analyize(self):
