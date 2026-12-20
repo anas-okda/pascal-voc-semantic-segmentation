@@ -1,4 +1,4 @@
-# Evaluation: DeepLabV3+ (exp_01)
+# Evaluation: Old UNet (exp_01)
 
 ## Summary
 
@@ -51,4 +51,23 @@ Percentage of the true class's pixels predicted as another class.
 
 | True class  | Predicted as | Share |
 |-------------|--------------|------:|
-|
+| diningtable | background   | 38.0% |
+| sofa        | background   | 34.1% |
+| chair       | background   | 29.5% |
+| bottle      | background   | 27.6% |
+| pottedplant | background   | 26.3% |
+| boat        | background   | 24.7% |
+| tvmonitor   | background   | 22.7% |
+| chair       | sofa         | 16.3% |
+| train       | background   | 15.6% |
+| bicycle     | motorbike    | 10.6% |
+
+## IoU by object size
+
+Small: object covers < 1% of the image. Large: >= 10%.
+
+| Size   | Images (n) | IoU  |
+|--------|-----------:|-----:|
+| small  | 168        | 0.30 |
+| medium | 612        | 0.66 |
+| large  | 1041       | 0.77 |
