@@ -1,4 +1,4 @@
-model: DeepLabV3Plus
+model: UNet
 
 check_point:
   stage1 : False
