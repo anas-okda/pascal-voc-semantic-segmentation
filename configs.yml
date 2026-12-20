@@ -1,4 +1,4 @@
-model: oldUNet
+model: UNet
 
 check_point:
   stage1 : False
