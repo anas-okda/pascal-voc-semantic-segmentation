@@ -1,5 +1,9 @@
-# Evaluation: DeepLabV3+ (exp_01)
+# Evaluation: UNet (exp_03)
 
+> **Setup.** Same pipeline as the main project: `UNet` from `src/models`, trained on **VOC + SBD**, with the project's augmentation (`src/transforms.py`, `RandomScale` with `scale_limit=(-0.15, 0.25)` and `p=0.4`).
+> The hyperparameters are in [`00_configs.yml`](00_configs.yml): 28 epochs with the backbone frozen (batch size 32), then 17 epochs unfrozen (batch size 16), 45 in total.
+> The config uses the older layout (a single `environment:` section), so it documents the run but cannot be passed to `--config` as is.
+> 
 ## Summary
 
 | Metric         | With background | Without background |
