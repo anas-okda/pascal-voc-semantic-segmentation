@@ -124,7 +124,7 @@ Short runs that check the pipeline works end to end under different configuratio
 ## Limitations
 
 - **One run per setting.** There are no repeated seeds or error bars, so a difference of about one point (such as `exp_01` vs `exp_02`) may be within run-to-run variation.
-- **Optimistic numbers.** `best.pt` is selected by the lowest validation loss on the same VOC `val` split that is used for reporting, and there is no separate test set (the VOC test labels are not public).
+- **Optimistic numbers.** `best.pt` is selected by the lowest validation loss on the same VOC `val` split that is used for reporting, and there is no separate test set .
 - **Unequal training budgets** across experiments (14 to 90 epochs), and the DeepLabV3+ vs U-Net comparison also differs in encoder depth (see above).
 - **DeepLabV3+ needs 512×512 inputs** because of its hard-coded interpolation sizes.
 - **Platform defaults:** `configs.yml` ships with Kaggle paths (`platform: kaggle`, `output_dir: /kaggle/working`), so on any other machine pass `--platform local --output-dir <dir>`. Windows paths are not supported yet.
