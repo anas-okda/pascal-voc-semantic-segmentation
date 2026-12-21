@@ -25,15 +25,6 @@ def parse_args(argv=None):
     return parser.parse_args(argv)
 
 
-def migrate_legacy(configs: dict) -> dict:
-    legacy = configs.pop("environment", None) or {}
-    for key, (section, name) in LEGACY_ENVIRONMENT.items():
-        if key in legacy:
-            configs[section] = configs.get(section) or {}
-            configs[section].setdefault(name, legacy[key])  # an explicit new-style value wins
-    return configs
-
-
 def fill_defaults(configs: dict) -> dict:
     """A missing key or a `null` value falls back to the default."""
     for section, defaults in DEFAULTS.items():
