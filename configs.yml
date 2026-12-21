@@ -22,7 +22,7 @@ check_point:
   stage1: False
   stage2: False
 
-save_model: True
+save_model: False
 
 # ---------- src/paths.py ----------
 paths:
