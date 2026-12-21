@@ -1,5 +1,5 @@
 import torch
-import toch.nn as nn
+import torch.nn as nn
 from torchvision.models import resnet50, ResNet50_Weights
 from torchvision.models._utils import IntermediateLayerGetter
 import albumentations as A
