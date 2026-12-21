@@ -22,6 +22,12 @@ OVERRIDES = {
     "numWorkers": ("runtime", "num_workers"),
 }
 
+def str_to_bool(text):
+    if text.lower() in ("true", "1", "yes"):
+        return True
+    if text.lower() in ("false", "0", "no"):
+        return False
+    raise argparse.ArgumentTypeError(f"expected True or False, got {text!r}")
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description= "(anas-okda/pascal-voc-semantic-segmentation) configs")
@@ -36,9 +42,9 @@ def parse_args(argv=None):
     parser.add_argument("--mode", type=str, default=None, help="overrides scheduler.mode")
     parser.add_argument("--factor", type=float, default=None, help="overrides scheduler.factor")
     parser.add_argument("--patience", type=int, default=None, help="overrides scheduler.patience")
-    parser.add_argument("--stage1", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage1")
-    parser.add_argument("--stage2", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage2")
-    parser.add_argument("--save_model", type=bool, default=None, choices=[True, False], help="determine wether we save model weights or not")
+    parser.add_argument("--stage1", type=str_to_bool, default=None, choices=[True, False], help="determine if our saved model was on stage1")
+    parser.add_argument("--stage2", type=str_to_bool, default=None, choices=[True, False], help="determine if our saved model was on stage2")
+    parser.add_argument("--save_model", type=str_to_bool, default=None, choices=[True, False], help="determine wether we save model weights or not")
     parser.add_argument("--platform", type=str, default=None, choices=["kaggle", "colab", "local", "auto"], help="overrides path.platform")
     parser.add_argument("--output-dir", type=str, default=None, help="determine the save direction for model weights")
     parser.add_argument("--weights", type=str, default=None, help="determine the path from which we will load the model")
