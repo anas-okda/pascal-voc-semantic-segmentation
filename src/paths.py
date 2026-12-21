@@ -103,8 +103,6 @@ def get_paths(configs: dict, need_sbd: bool = True, need_weights: bool = False) 
     if need_weights:
         spec = paths_cfg["weights"]
         weights_path = resolve_source(spec) if spec else os.path.join(save_dir, CHECKPOINT_NAME)
-        if not os.path.isfile(weights_path):
-            raise FileNotFoundError(f"Weights file not found: {weights_path}")
         result["weights_path"] = weights_path
 
     return result
