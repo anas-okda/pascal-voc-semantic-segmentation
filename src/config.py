@@ -25,19 +25,6 @@ def parse_args(argv=None):
     return parser.parse_args(argv)
 
 
-def fill_defaults(configs: dict) -> dict:
-    """A missing key or a `null` value falls back to the default."""
-    for section, defaults in DEFAULTS.items():
-        user = configs.get(section) or {}
-        unknown = sorted(set(user) - set(defaults))
-        if unknown:
-            raise ValueError(f"Unknown key(s) in `{section}`: {unknown}. Valid keys: {sorted(defaults)}")
-        merged = copy.deepcopy(defaults)
-        merged.update({key: value for key, value in user.items() if value is not None})
-        configs[section] = merged
-    return configs
-
-
 def load_configs(argv=None) -> dict:
     """In a notebook pass argv=[] so the kernel's own arguments are not parsed."""
     args = parse_args(argv)
