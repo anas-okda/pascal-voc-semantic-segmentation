@@ -253,3 +253,18 @@ Epoch 84/90 | encoder lr 5.0e-06 | decoder lr 5.0e-05
 Epoch 85/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
   train | loss 0.7678 (CE 0.3612 + Dice 0.4066)
   val   | loss 0.7820 (CE 0.3858 + Dice 0.3962) | mIoU 0.6370
+Epoch 86/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
+  train | loss 0.7314 (CE 0.3567 + Dice 0.3746)
+  val   | loss 0.7616 (CE 0.3795 + Dice 0.3822) | mIoU 0.6446
+Epoch 87/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
+  train | loss 0.7376 (CE 0.3351 + Dice 0.4024)
+  val   | loss 0.7203 (CE 0.3512 + Dice 0.3691) | mIoU 0.6563
+Epoch 88/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
+  train | loss 0.6805 (CE 0.3111 + Dice 0.3694)
+  val   | loss 0.7406 (CE 0.3665 + Dice 0.3742) | mIoU 0.6521
+Epoch 89/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
+  train | loss 0.7104 (CE 0.3283 + Dice 0.3821)
+  val   | loss 0.7305 (CE 0.3660 + Dice 0.3645) | mIoU 0.6589
+Epoch 90/90 | encoder lr 2.5e-06 | decoder lr 2.5e-05
+  train | loss 0.6621 (CE 0.3099 + Dice 0.3522)
+  val   | loss 0.7166 (CE 0.3519 + Dice 0.3647) | mIoU 0.6610
