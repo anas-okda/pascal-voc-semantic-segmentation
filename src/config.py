@@ -31,10 +31,10 @@ def parse_args(argv=None):
     parser.add_argument("--frozenE", type=int, default=None, help="overrides frozen_backbone.epochs")
     parser.add_argument("--unfrozenBS", type=int, default=None, help="overrides unfrozen_backbone.batch_size")
     parser.add_argument("--unfrozenE", type=int, default=None, help="overrides unfrozen_backbone.epochs")
-    parser.add_argument("--decoderLR", type=int, default=None, help="overrides optimizer.decoder_LR")
-    parser.add_argument("--encdoerLR", type=int, default=None, help="overrides optimizer.encoder_LR")
+    parser.add_argument("--decoderLR", type=float, default=None, help="overrides optimizer.decoder_LR")
+    parser.add_argument("--encoderLR", type=float, default=None, help="overrides optimizer.encoder_LR")
     parser.add_argument("--mode", type=str, default=None, help="overrides scheduler.mode")
-    parser.add_argument("--factor", type=int, default=None, help="overrides scheduler.factor")
+    parser.add_argument("--factor", type=float, default=None, help="overrides scheduler.factor")
     parser.add_argument("--patience", type=int, default=None, help="overrides scheduler.patience")
     parser.add_argument("--stage1", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage1")
     parser.add_argument("--stage2", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage2")
@@ -42,7 +42,7 @@ def parse_args(argv=None):
     parser.add_argument("--platform", type=str, default=None, choices=["kaggle", "colab", "local", "auto"], help="overrides path.platform")
     parser.add_argument("--output-dir", type=str, default=None, help="determine the save direction for model weights")
     parser.add_argument("--weights", type=str, default=None, help="determine the path from which we will load the model")
-    parser.add_argument("--gpuMode", type=str, default=None, choices=['Multi', 'single'], help="determine how many gpus the model will run on")
+    parser.add_argument("--gpuMode", type=str, default=None, choices=['multi', 'single'], help="determine how many gpus the model will run on")
     parser.add_argument("--numWorkers", type=int, default=None, help="determines the dataloader numworkers parameter")
     return parser.parse_args(argv)
 
@@ -65,7 +65,7 @@ def load_configs(argv=None) -> dict:
     """In a notebook pass argv=[] so the kernel's own arguments are not parsed."""
     args = parse_args(argv)
     with open(args.config, "r", encoding="utf-8") as f:
-        configs = yaml.safe_load(f) or
+        configs = yaml.safe_load(f)
 
     configs = apply_overrides(configs, args)
     
