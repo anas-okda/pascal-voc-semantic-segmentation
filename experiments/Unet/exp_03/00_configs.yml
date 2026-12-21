@@ -28,7 +28,7 @@ save_model: True
 paths:
   platform: kaggle                     # automated if auto ['kaggle', 'colab', 'local', 'auto']
   output_dir: "/kaggle/working"        # if null output direction has default check src/paths
-  weights: "anasokda/deeplabv3-/pyTorch/default/1/best.pt"           
+  weights: null         
 
 data:                           
   voc: "gopalbhattrai/pascal-voc-2012-dataset"                    
