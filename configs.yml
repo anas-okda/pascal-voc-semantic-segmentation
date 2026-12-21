@@ -3,11 +3,11 @@ model: DeepLabV3Plus
 # ---------- training ----------
 frozen_backbone:
   batch_size: 32
-  epochs: 0
+  epochs: 8
 
 unfrozen_backbone:
   batch_size: 16
-  epochs: 17
+  epochs: 6
 
 optimizer:
   decoder_LR: .0001
@@ -26,13 +26,13 @@ save_model: False
 
 # ---------- src/paths.py ----------
 paths:
-  platform: auto        
-  output_dir: null          
-  weights: null                
+  platform: kaggle     
+  output_dir: "/kaggle/working"        
+  weights: "anasokda/deeplabv3-/pyTorch/default/1/best.pt"           
 
 data:                           
-  voc: null                    
-  sbd: null                    
+  voc: "gopalbhattrai/pascal-voc-2012-dataset"                    
+  sbd: "anasokda/sbdataset"                
 
 # ---------- src/device.py ----------
 runtime:
