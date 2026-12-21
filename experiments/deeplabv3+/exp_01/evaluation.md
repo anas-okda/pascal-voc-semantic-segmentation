@@ -1,8 +1,7 @@
 # Evaluation: DeepLabV3+ (exp_01)
 
 > **Setup.** This is the project's **default configuration** and its best result: `DeepLabV3Plus` from `src/models`, trained on **VOC + SBD** with the project's augmentation (`src/transforms.py`, `RandomScale` with `scale_limit=(-0.15, 0.25)` and `p=0.4`).
-> The training hyperparameters are the same as the default `configs.yml`, and are also saved in [`00_configs.yml`](00_configs.yml): 8 epochs with the backbone frozen (batch size 32), then 6 epochs unfrozen (batch size 16), 14 in total. Trained on Colab with a single GPU.
-> The config uses the older layout (a single `environment:` section), so it documents the run but cannot be passed to `--config` as is.
+> The training hyperparameters are the same as the default `configs.yml`, and are also saved in [`00_configs.yml`](00_configs.yml): 8 epochs with the backbone frozen (batch size 32), then 6 epochs unfrozen (batch size 16), 14 in total.
 > 
 ## Summary
 
