@@ -26,8 +26,8 @@ save_model: False
 
 # ---------- src/paths.py ----------
 paths:
-  platform: kaggle                     # ['kaggle', 'colab', 'local', 'auto']
-  output_dir: "/kaggle/working"        # output direction is automated if platform is auto 
+  platform: kaggle                     # automated if auto ['kaggle', 'colab', 'local', 'auto']
+  output_dir: "/kaggle/working"        # if null output direction has default check src/paths
   weights: "anasokda/deeplabv3-/pyTorch/default/1/best.pt"           
 
 data:                           
