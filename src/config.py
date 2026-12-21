@@ -29,7 +29,7 @@ def load_configs(argv=None) -> dict:
     """In a notebook pass argv=[] so the kernel's own arguments are not parsed."""
     args = parse_args(argv)
     with open(args.config, "r", encoding="utf-8") as f:
-        configs = yaml.safe_load(f) or {}
+        configs = yaml.safe_load(f)
 
     missing = [key for key in REQUIRED if key not in configs]
     if missing:
