@@ -1,14 +1,16 @@
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-import yaml
 
+from src.config import load_configs
 from src.dataset import CombinedSegDataset
-from src.environment import get_env_paths, get_device_config
+from src.device import get_device
 from src.losses import DiceCELoss
 from src.models import MODELS, UNet, DeepLabV3Plus
+from src.paths import get_paths
 from src.trainer import Trainer
 from src.transforms import get_train_transform, get_val_transform
+
 
 def split_parameters(base_model):
   if isinstance(base_model, DeepLabV3Plus):
@@ -56,12 +58,9 @@ def build_stage2_optimizer_and_scheduler(parameters, configs):
   return optimizer, scheduler
     
 def main():
-    with open("configs.yml", "r", encoding="utf-8") as f:
-        configs = yaml.safe_load(f)
-
-    env = configs["environment"]
-    device_configs = get_device_config(env["gpu_mode"], env["gpu_index"])
-    paths = get_env_paths(env["platform"])
+    configs = load_configs()
+    device_configs = get_device(configs["runtime"])
+    paths = get_paths(configs, need_sbd=True, need_weights=False)
     device = device_configs["device"]
     use_data_parallel = device_configs["use_data_parallel"]
 
@@ -80,14 +79,14 @@ def main():
         train_dataset,
         batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=True,
-        num_workers=env["num_workers"],
+        num_workers=configs["runtime"]["num_workers"],
         pin_memory=True,
     )
     val_loader = DataLoader(
         val_dataset,
         batch_size=configs['frozen_backbone']['batch_size'],
         shuffle=False,
-        num_workers=env["num_workers"],
+        num_workers=configs["runtime"]["num_workers"],
         pin_memory=True,
     )
 
