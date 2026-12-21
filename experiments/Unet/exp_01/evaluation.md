@@ -1,5 +1,13 @@
 # Evaluation: Old UNet (exp_01)
 
+> **Setup.** This run differs from the main pipeline in three ways:
+> 1. **Model:** `OldUNet`, an earlier and weaker U-Net variant, not the `UNet` in `src/models`.
+> 2. **Data:** trained on **PASCAL VOC 2012 only** (no SBD), validated on the VOC `val` split.
+> 3. **Augmentation:** more aggressive random scaling. `RandomScale` uses `scale_limit=(-0.3, 0.5)` with `p=0.7`, versus `(-0.15, 0.25)` with `p=0.4` in the main pipeline. Crop, color jitter and flip are the same.
+>
+> Trained for 60 epochs. The exact model and augmentation code is kept as a snapshot in
+> [`00_model&Augmentations.py`](00_model%26Augmentations.py).
+> 
 ## Summary
 
 | Metric         | With background | Without background |
