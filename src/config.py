@@ -39,7 +39,7 @@ def parse_args(argv=None):
     parser.add_argument("--stage1", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage1")
     parser.add_argument("--stage2", type=bool, default=None, choices=[True, False], help="determine if our saved model was on stage2")
     parser.add_argument("--save_model", type=bool, default=None, choices=[True, False], help="determine wether we save model weights or not")
-    parser.add_argument("--platform", type=str, default=None, choices=["kaggle", "colab", "local"], help="overrides path.platform")
+    parser.add_argument("--platform", type=str, default=None, choices=["kaggle", "colab", "local", "auto"], help="overrides path.platform")
     parser.add_argument("--output-dir", type=str, default=None, help="determine the save direction for model weights")
     parser.add_argument("--weights", type=str, default=None, help="determine the path from which we will load the model")
     parser.add_argument("--gpuMode", type=str, default=None, choices=['Multi', 'single'], help="determine how many gpus the model will run on")
