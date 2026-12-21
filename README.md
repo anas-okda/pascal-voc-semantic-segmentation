@@ -5,7 +5,7 @@ PyTorch semantic segmentation on PASCAL VOC 2012 + SBD (21 classes). It compares
 **Best result: DeepLabV3+ reaches 0.7628 mIoU on the VOC 2012 `val` split** (0.7542 when the background class is excluded). It is the default model of this repo.
 
 ```bash
-python evaluate.py --platform local --output-dir outputs   # downloads the data and the trained weights, prints the metrics
+python evaluate.py --platform kaggle --output-dir /kaggle/working   # downloads the data and the trained weights, prints the metrics
 ```
 
 ## Quickstart
@@ -17,8 +17,8 @@ git clone https://github.com/anas-okda/pascal-voc-semantic-segmentation.git
 cd pascal-voc-semantic-segmentation
 pip install -r requirements.txt
 
-python evaluate.py --platform local --output-dir outputs                   # evaluate the default model
-python train.py    --platform local --output-dir outputs --save_model yes  # train it (14 epochs by default)
+python evaluate.py --platform kaggle --output-dir /kaggle/working                   # evaluate the default model
+python train.py    --platform kaggle --output-dir /kaggle/working --save_model yes  # train it (14 epochs by default)
 ```
 
 - On Kaggle the defaults already point to `/kaggle/working`, so `python evaluate.py` and `python train.py` work without flags.
