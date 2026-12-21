@@ -1,4 +1,10 @@
-# Evaluation: DeepLabV3+ (exp_01)
+# Evaluation: UNet (exp_02)
+
+> **Setup.** Same model as the main pipeline (`UNet` in `src/models`), with two differences:
+> 1. **Data:** trained on **PASCAL VOC 2012 only** (no SBD), validated on the VOC `val` split.
+> 2. **Augmentation:** more aggressive random scaling. `RandomScale` uses `scale_limit=(-0.3, 0.5)` with `p=0.7`, versus `(-0.15, 0.25)` with `p=0.4` in the main pipeline. Crop, color jitter and flip are the same.
+>
+> Trained for 90 epochs. The augmentation code is kept as a snapshot in [`Augmentations.py`](Augmentations.py).
 
 ## Summary
 
