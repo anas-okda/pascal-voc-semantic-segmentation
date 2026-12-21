@@ -2,20 +2,6 @@ import argparse
 import copy
 import yaml
 
-DEFAULTS = {
-    "paths": {"platform": "auto", "output_dir": None, "weights": None},
-    "data": {"voc": "gopalbhattrai/pascal-voc-2012-dataset", "sbd": "anasokda/sbdataset"},
-    "runtime": {"gpu_mode": "single", "gpu_index": 0, "num_workers": 2},
-}
-REQUIRED = ("model",)
-
-LEGACY_ENVIRONMENT = {
-    "platform": ("paths", "platform"),
-    "gpu_mode": ("runtime", "gpu_mode"),
-    "gpu_index": ("runtime", "gpu_index"),
-    "num_workers": ("runtime", "num_workers"),
-}
-
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser()
