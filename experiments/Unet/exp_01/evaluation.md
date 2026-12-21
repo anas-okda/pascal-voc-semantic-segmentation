@@ -1,15 +1,15 @@
-# Evaluation: DeepLabV3+ (exp_01)
+# Evaluation: Old UNet (exp_01)
 
 ## Summary
 
 | Metric         | With background | Without background |
 |----------------|----------------:|-------------------:|
-| mIoU           | 0.7238          | 0.7132             |
-| Mean precision | 0.8520          | 0.8467             |
-| Mean recall    | 0.8146          | 0.8065             |
-| Mean F1        | 0.8275          | 0.8205             |
+| mIoU           | 0.6495          | 0.6359             |
+| Mean precision | 0.7970          | 0.7892             |
+| Mean recall    | 0.7611          | 0.7509             |
+| Mean F1        | 0.7762          | 0.7670             |
 
-Pixel accuracy: **0.9380** (misleading, since the background class dominates).
+Pixel accuracy: **0.9173** (misleading, since the background class dominates).
 
 ## Per-class IoU
 
@@ -17,27 +17,27 @@ Pixel accuracy: **0.9380** (misleading, since the background class dominates).
 
 | Class       | IoU   | Precision | Recall | F1    |
 |-------------|------:|----------:|-------:|------:|
-| chair       | 0.343 | 0.637     | 0.426  | 0.511 |
-| bicycle     | 0.436 | 0.473     | 0.848  | 0.608 |
-| sofa        | 0.444 | 0.717     | 0.538  | 0.615 |
-| diningtable | 0.447 | 0.743     | 0.528  | 0.618 |
-| pottedplant | 0.588 | 0.772     | 0.711  | 0.740 |
-| boat        | 0.676 | 0.790     | 0.824  | 0.807 |
-| bottle      | 0.748 | 0.910     | 0.808  | 0.856 |
-| cow         | 0.751 | 0.905     | 0.815  | 0.858 |
-| motorbike   | 0.752 | 0.903     | 0.818  | 0.859 |
-| horse       | 0.753 | 0.895     | 0.826  | 0.859 |
-| sheep       | 0.755 | 0.840     | 0.882  | 0.861 |
-| tvmonitor   | 0.771 | 0.914     | 0.832  | 0.871 |
-| dog         | 0.818 | 0.865     | 0.938  | 0.900 |
-| car         | 0.819 | 0.925     | 0.878  | 0.901 |
-| train       | 0.820 | 0.934     | 0.871  | 0.901 |
-| person      | 0.844 | 0.919     | 0.912  | 0.915 |
-| cat         | 0.862 | 0.939     | 0.913  | 0.926 |
-| bird        | 0.873 | 0.955     | 0.911  | 0.932 |
-| aeroplane   | 0.875 | 0.942     | 0.925  | 0.933 |
-| bus         | 0.887 | 0.955     | 0.926  | 0.940 |
-| background  | 0.935 | 0.958     | 0.976  | 0.967 |
+| chair       | 0.285 | 0.434     | 0.455  | 0.444 |
+| sofa        | 0.386 | 0.609     | 0.513  | 0.557 |
+| diningtable | 0.413 | 0.650     | 0.531  | 0.584 |
+| pottedplant | 0.483 | 0.606     | 0.705  | 0.652 |
+| bicycle     | 0.552 | 0.665     | 0.764  | 0.711 |
+| bottle      | 0.608 | 0.887     | 0.660  | 0.756 |
+| boat        | 0.615 | 0.865     | 0.680  | 0.761 |
+| cow         | 0.637 | 0.828     | 0.734  | 0.778 |
+| horse       | 0.642 | 0.785     | 0.779  | 0.782 |
+| tvmonitor   | 0.658 | 0.839     | 0.752  | 0.794 |
+| sheep       | 0.665 | 0.796     | 0.802  | 0.799 |
+| dog         | 0.682 | 0.828     | 0.794  | 0.811 |
+| motorbike   | 0.694 | 0.795     | 0.845  | 0.819 |
+| train       | 0.712 | 0.883     | 0.786  | 0.832 |
+| cat         | 0.750 | 0.832     | 0.883  | 0.857 |
+| car         | 0.762 | 0.873     | 0.857  | 0.865 |
+| bus         | 0.764 | 0.846     | 0.888  | 0.866 |
+| bird        | 0.782 | 0.910     | 0.848  | 0.878 |
+| person      | 0.793 | 0.890     | 0.880  | 0.885 |
+| aeroplane   | 0.835 | 0.962     | 0.863  | 0.910 |
+| background  | 0.922 | 0.953     | 0.966  | 0.959 |
 
 ## Confusion matrix
 
@@ -51,16 +51,16 @@ Percentage of the true class's pixels predicted as another class.
 
 | True class  | Predicted as | Share |
 |-------------|--------------|------:|
-| diningtable | background   | 42.9% |
-| sofa        | background   | 39.9% |
-| chair       | background   | 38.1% |
-| pottedplant | background   | 25.6% |
-| bottle      | background   | 16.5% |
-| tvmonitor   | background   | 16.2% |
-| boat        | background   | 15.5% |
-| chair       | sofa         | 14.8% |
-| train       | background   | 11.5% |
-| car         | background   | 10.2% |
+| diningtable | background   | 38.0% |
+| sofa        | background   | 34.1% |
+| chair       | background   | 29.5% |
+| bottle      | background   | 27.6% |
+| pottedplant | background   | 26.3% |
+| boat        | background   | 24.7% |
+| tvmonitor   | background   | 22.7% |
+| chair       | sofa         | 16.3% |
+| train       | background   | 15.6% |
+| bicycle     | motorbike    | 10.6% |
 
 ## IoU by object size
 
@@ -68,6 +68,6 @@ Small: object covers < 1% of the image. Large: >= 10%.
 
 | Size   | Images (n) | IoU  |
 |--------|-----------:|-----:|
-| small  | 168        | 0.39 |
-| medium | 612        | 0.71 |
-| large  | 1041       | 0.83 |
+| small  | 168        | 0.30 |
+| medium | 612        | 0.66 |
+| large  | 1041       | 0.77 |
