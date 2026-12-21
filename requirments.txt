@@ -1,0 +1,9 @@
+torch
+torchvision
+albumentations>=2.0
+numpy
+pillow
+matplotlib
+tqdm
+pyyaml
+kagglehub
