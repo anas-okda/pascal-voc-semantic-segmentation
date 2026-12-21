@@ -60,7 +60,7 @@ def build_stage2_optimizer_and_scheduler(parameters, configs):
 def main():
     configs = load_configs()
     device_configs = get_device(configs["runtime"])
-    paths = get_paths(configs, need_sbd=True, need_weights=False)
+    paths = get_paths(configs, need_sbd=True, need_weights=True)
     device = device_configs["device"]
     use_data_parallel = device_configs["use_data_parallel"]
 
