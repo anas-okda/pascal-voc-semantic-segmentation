@@ -4,20 +4,20 @@ from tqdm import tqdm
 
 
 class Trainer:
-  def __init__(self, model, criterion, optimizer, scheduler, device, save_dir, save_model=False, num_classes=21, best_loss=float("inf")):
+  def __init__(self, model, criterion, optimizer, scheduler, device, save_dir, weights_path, save_model=False, num_classes=21, best_loss=float("inf")):
     self.model = model
     self.criterion = criterion
     self.optimizer = optimizer
     self.scheduler = scheduler
     self.device = device
     self.save_dir = save_dir
+    self.weights_path = weights_path
     self.num_classes = num_classes
     self.best_loss = best_loss
     self.save_model = save_model
     self.epochs = 0
 
-  def load_weights(self, weights_dir):
-    weights_path = os.path.join(self.save_dir, "best.pt")
+  def load_weights(self, weights_path):
     checkpoint = torch.load(weights_path, map_location=self.device, weights_only=True)
     state_dict = checkpoint.get("model_state_dict", checkpoint)
     state_dict = {key.removeprefix("module."): value for key, value in state_dict.items()}
@@ -81,7 +81,7 @@ class Trainer:
     }
 
   def fit(self, train_loader, val_loader, epochs, check_point=False):
-    if check_point : self.load_weights(self.save_dir)
+    if check_point : self.load_weights(self.weights_path)
     
     for epoch in range(1, epochs + 1):
       train_CE_loss, train_Dice_loss = self.train_one_epoch(train_loader)
