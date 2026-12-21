@@ -31,8 +31,6 @@ def load_configs(argv=None) -> dict:
     with open(args.config, "r", encoding="utf-8") as f:
         configs = yaml.safe_load(f) or {}
 
-    configs = fill_defaults(migrate_legacy(configs))
-
     missing = [key for key in REQUIRED if key not in configs]
     if missing:
         raise KeyError(f"{args.config} is missing required key(s): {missing}")
