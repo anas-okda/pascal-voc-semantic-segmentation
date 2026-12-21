@@ -113,7 +113,8 @@ def main():
         optimizer=optimizer,
         scheduler=scheduler,
         device=device,
-        save_dir=paths['weights_path'],
+        save_dir=paths['save_dir'],
+        weights_path=paths['weights_path'],
         save_model=configs['save_model']
     )
     trainer.fit(train_loader=train_loader, val_loader=val_loader, epochs=configs['frozen_backbone']['epochs'], check_point=configs['check_point']['stage1'])
