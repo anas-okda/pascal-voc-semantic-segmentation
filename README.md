@@ -119,7 +119,16 @@ Short runs that check the pipeline works end to end under different configuratio
 
 | Configuration | What it checks | Result |
 |---|---|---|
-<!-- add one row per smoke test -->
+| DeepLabV3+, both stages (Kaggle) | Full pipeline: Stage 1 followed by Stage 2 in a single run | PASS |
+| DeepLabV3+, Stage 2 only (Kaggle) | Stage 2 runs independently, without running Stage 1 first | PASS |
+| DeepLabV3+, resume Stage 2 (Kaggle) | Stage 2 training resumes correctly from a saved checkpoint | PASS |
+| DeepLabV3+, Stage 1 only (Kaggle) | Stage 1 runs on its own and stops without starting Stage 2 | PASS |
+| DeepLabV3+, resume Stage 1 (Kaggle) | Stage 1 training resumes correctly from a saved checkpoint | PASS |
+| DeepLabV3+, Stage 1, saving disabled (Kaggle) | Training runs normally with saving turned off, and no checkpoints are written | PASS |
+| U-Net, Stage 1 only (Kaggle) | Stage 1 runs on its own with the U-Net model | Pending |
+| U-Net, Stage 2 only (Colab) | Stage 2 runs independently, including Colab environment and path setup | Pending |
+| U-Net, resume Stage 1 (Kaggle) | Stage 1 training resumes correctly from a saved checkpoint | Pending |
+| U-Net, resume Stage 2 (Colab) | Stage 2 training resumes correctly from a saved checkpoint on Colab | Pending |
 
 ## Limitations
 
